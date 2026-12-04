@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <application android:label="Cell Widget" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name="app.celldemo.MainActivity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name="app.celldemo.TapActivity" android:exported="false" android:theme="@style/Invisible" android:noHistory="true" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleInstance"/>
+    <receiver android:name="app.celldemo.CellWidget" android:exported="true">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/cell_widget_info"/>
+    </receiver>
+    <receiver android:name="app.celldemo.ReplyReceiver" android:exported="false"/>
+  </application>
+</manifest>
