@@ -16,6 +16,12 @@ class ReplyReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
         val text = RemoteInput.getResultsFromIntent(i)?.getCharSequence("text")?.toString()?.trim().orEmpty()
         val pr = goAsync()
+        run {   // replace the "sending" state with a bare silent one so SystemUI releases the row, then cancel
+            val nm0 = ctx.getSystemService(NotificationManager::class.java)
+            val n0 = androidx.core.app.NotificationCompat.Builder(ctx, TapActivity.CH).setSmallIcon(android.R.drawable.ic_menu_edit)
+                .setOnlyAlertOnce(true).setSilent(true).setTimeoutAfter(300L).build()
+            nm0.notify(TapActivity.ID, n0)
+        }
         Thread {
             try { if (text.isNotEmpty()) Morph.run(ctx, text) } finally {
                 val nm = ctx.getSystemService(NotificationManager::class.java)
