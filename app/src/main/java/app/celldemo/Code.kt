@@ -6,7 +6,7 @@ import app.combcode.Native
 import java.io.File
 
 object Code {
-    const val SIZE = 300
+    const val SIZE = 520   // long side of the widget bitmap; the bitmap has the code's own aspect so it fills the widget
     const val GRID = 20            // 20 x 20 = 400 cells swapped
     const val DEFAULT = "https://getcombcode.github.io/"
 
@@ -22,11 +22,11 @@ object Code {
         val r = Native.encode(raw, -1, 1, 0, 12) ?: return null
         val cw = r[0]; val ch = r[1]
         val code = Bitmap.createBitmap(IntArray(cw * ch) { r[2 + it] or 0xFF000000.toInt() }, cw, ch, Bitmap.Config.ARGB_8888)
-        val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        val s = SIZE.toFloat() / maxOf(cw, ch)
+        val w = Math.round(cw * s).toFloat(); val h = Math.round(ch * s).toFloat()
+        val out = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(out); c.drawColor(Color.WHITE)
-        val inner = SIZE * 0.92f; val s = minOf(inner / cw, inner / ch)
-        val w = cw * s; val h = ch * s
-        c.drawBitmap(code, null, RectF((SIZE - w) / 2, (SIZE - h) / 2, (SIZE + w) / 2, (SIZE + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+        c.drawBitmap(code, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
         // find the lattice size whose implied pixel pitch agrees in width and height
         var best = -1; var bestErr = 1e9
         for (k in SIZES.indices) {
@@ -36,7 +36,7 @@ object Code {
         val C = SIZES[best][0]; val R = SIZES[best][1]
         val rImg = cw / (S3 * (C + 0.5) + 2 * PQ)
         val cx = FloatArray(C * R); val cy = FloatArray(C * R)
-        val ox = (SIZE - w) / 2; val oy = (SIZE - h) / 2
+        val ox = 0f; val oy = 0f
         for (j in 0 until R) for (i in 0 until C) {
             val x = S3 * (i + 0.5 + 0.5 * (j and 1)); val y = 1 + 1.5 * j
             cx[j * C + i] = (ox + (x + PQ) * rImg * s).toFloat(); cy[j * C + i] = (oy + (y + PQ) * rImg * s).toFloat()

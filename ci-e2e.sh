@@ -9,8 +9,8 @@ adb shell wm size 1080x2400; adb shell wm density 420
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 # 1. the exact bitmaps pushed to the widget, with timings
 gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true > out/gradle_morph.log 2>&1
-adb logcat -d -s CELL:I AndroidRuntime:E > out/morph.log
-adb exec-out run-as $PKG tar c files/frames > out/frames.tar
+adb logcat -d -s CELL:I SIZE:I AndroidRuntime:E > out/morph.log
+adb exec-out run-as $PKG tar c files/frames files/sizes > out/frames.tar
 # 2. the real thing on the launcher: pin widget, tap it, notification, type, send
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb shell input keyevent KEYCODE_HOME; sleep 2

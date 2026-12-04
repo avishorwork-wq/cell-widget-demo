@@ -38,7 +38,8 @@ object Morph {
         val old = Code.load(ctx); val nw = Code.renderCells(text) ?: return false
         val new = nw.bmp; val total = nw.cx.size
         val order = (0 until total).shuffled(Random(text.hashCode().toLong()))
-        val cur = old.copy(Bitmap.Config.ARGB_8888, true); val cv = Canvas(cur)
+        val cur = Bitmap.createBitmap(new.width, new.height, Bitmap.Config.ARGB_8888); val cv = Canvas(cur)
+        cv.drawBitmap(old, null, android.graphics.RectF(0f, 0f, new.width.toFloat(), new.height.toFloat()), null)   // old code stretched to the new code's aspect
         val per = (total + STEPS - 1) / STEPS
         val hex = android.graphics.Path()
         val t0 = SystemClock.elapsedRealtime()
