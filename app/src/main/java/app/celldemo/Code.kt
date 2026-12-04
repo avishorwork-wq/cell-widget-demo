@@ -25,7 +25,10 @@ object Code {
         val s = SIZE.toFloat() / maxOf(cw, ch)
         val w = Math.round(cw * s).toFloat(); val h = Math.round(ch * s).toFloat()
         val out = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
-        val c = Canvas(out); c.drawColor(Color.WHITE)
+        val c = Canvas(out)
+        val rr0 = 0.16f * minOf(w, h)   // rounded corners (transparent) so a square widget's rounded background shows through in every launcher
+        val clip = android.graphics.Path().apply { addRoundRect(RectF(0f, 0f, w, h), rr0, rr0, android.graphics.Path.Direction.CW) }
+        c.clipPath(clip); c.drawColor(Color.WHITE)
         c.drawBitmap(code, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
         // find the lattice size whose implied pixel pitch agrees in width and height
         var best = -1; var bestErr = 1e9
