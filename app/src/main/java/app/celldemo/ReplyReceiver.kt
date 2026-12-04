@@ -18,7 +18,8 @@ class ReplyReceiver : BroadcastReceiver() {
         val pr = goAsync()
         Thread {
             try { if (text.isNotEmpty()) Morph.run(ctx, text) } finally {
-                ctx.getSystemService(NotificationManager::class.java).cancel(TapActivity.ID)   // the notification goes away, no follow-up
+                val nm = ctx.getSystemService(NotificationManager::class.java)
+                for (k in 0 until 4) { nm.cancel(TapActivity.ID); Thread.sleep(500) }   // the notification goes away, no follow-up (repeated: the system re-posts the "sending" state)
                 pr.finish()
             }
         }.start()
@@ -28,19 +29,27 @@ class ReplyReceiver : BroadcastReceiver() {
 object Morph {
     const val STEPS = 20; const val STEP_MS = 50L   // ~1 s total
     fun run(ctx: Context, text: String, dump: File? = null): Boolean {
-        val old = Code.load(ctx); val new = Code.render(text) ?: return false
-        val n = Code.GRID; val cell = Code.SIZE / n
-        val order = (0 until n * n).shuffled(Random(text.hashCode().toLong()))
+        val old = Code.load(ctx); val nw = Code.renderCells(text) ?: return false
+        val new = nw.bmp; val total = nw.cx.size
+        val order = (0 until total).shuffled(Random(text.hashCode().toLong()))
         val cur = old.copy(Bitmap.Config.ARGB_8888, true); val cv = Canvas(cur)
-        val per = order.size / STEPS
+        val per = (total + STEPS - 1) / STEPS
+        val hex = android.graphics.Path()
         val t0 = SystemClock.elapsedRealtime()
+        var done = 0
         for (s in 1..STEPS) {
-            val from = (s - 1) * per; val to = if (s == STEPS) order.size else s * per
-            for (k in from until to) { val c = order[k]; val x = (c % n) * cell; val y = (c / n) * cell
-                val r = android.graphics.Rect(x, y, x + cell, y + cell); cv.drawBitmap(new, r, r, null) }
+            val from = (s - 1) * per; val to = minOf(total, s * per)
+            for (k in from until to) {
+                val c = order[k]; val x = nw.cx[c]; val y = nw.cy[c]; val rr = nw.rad * 1.02f
+                hex.rewind()
+                for (v in 0 until 6) { val a = Math.toRadians(30.0 + 60.0 * v); val px = x + rr * Math.cos(a).toFloat(); val py = y + rr * Math.sin(a).toFloat(); if (v == 0) hex.moveTo(px, py) else hex.lineTo(px, py) }
+                hex.close()
+                cv.save(); cv.clipPath(hex); cv.drawBitmap(new, 0f, 0f, null); cv.restore()
+            }
+            done = to
             CellWidget.push(ctx, cur)
             val t = SystemClock.elapsedRealtime() - t0
-            Log.i("CELL", "step=$s t=${t}ms cellsChanged=${to - from} total=$to")
+            Log.i("CELL", "step=$s t=${t}ms cellsChanged=${to - from} total=$done of $total")
             dump?.let { d -> File(d, "f_%02d.png".format(s)).outputStream().use { cur.compress(Bitmap.CompressFormat.PNG, 100, it) } }
             val wait = s * STEP_MS - (SystemClock.elapsedRealtime() - t0); if (wait > 0) Thread.sleep(wait)
         }

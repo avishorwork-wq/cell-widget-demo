@@ -31,12 +31,11 @@ python3 ui.py text "^Type$"; sleep 1.5
 adb exec-out screencap -p > out/reply_field.png
 adb shell input text "Hello%sAvi%sthis%sis%snew"; sleep 1
 adb exec-out screencap -p > out/typed.png
-python3 ui.py content-desc "send|reply"; sleep 0.3
-for i in 1 2 3 4 5 6 7 8; do adb exec-out screencap -p > out/post_$i.png; done
-sleep 2
-adb shell cmd statusbar collapse; sleep 1
+python3 ui.py content-desc "send|reply"; adb shell cmd statusbar collapse
+for i in 1 2 3 4 5 6; do adb exec-out screencap -p > out/post_$i.png; done
+sleep 3
 adb exec-out screencap -p > out/final_home.png
-adb shell dumpsys notification --noredact | grep -c "app.celldemo" > out/notif_count.txt
+adb shell cmd statusbar expand-notifications; sleep 2; adb exec-out screencap -p > out/shade_after.png; adb shell cmd statusbar collapse; adb shell dumpsys notification --noredact | grep -c "pkg=app.celldemo" > out/notif_count.txt
 adb shell pkill -2 screenrecord; sleep 3; adb pull /sdcard/e2e.mp4 out/e2e.mp4
 adb logcat -d -s CELL:I AndroidRuntime:E > out/e2e.log
 exit 0
